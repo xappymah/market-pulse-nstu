@@ -1,14 +1,12 @@
 package academy.backend.interactive.seminar_5;
 
-import academy.backend.market_pulse.cli.AddCommand;
-import academy.backend.market_pulse.cli.ListCommand;
-import academy.backend.market_pulse.cli.MarketPulseCli;
-import academy.backend.market_pulse.cli.SearchCommand;
+import academy.backend.market_pulse.cli.*;
 import academy.backend.market_pulse.model.Bond;
 import academy.backend.market_pulse.model.Currency;
 import academy.backend.market_pulse.model.Etf;
 import academy.backend.market_pulse.model.Stock;
 import academy.backend.market_pulse.repository.InstrumentRepository;
+import academy.backend.market_pulse.service.WatchList;
 import picocli.CommandLine;
 
 import java.math.BigDecimal;
@@ -30,10 +28,12 @@ public class Section04_Demo {
         InstrumentRepository repository = new InstrumentRepository();
         fillRepository(repository);
 
+        WatchList wl = new WatchList();
         CommandLine cli = new CommandLine(new MarketPulseCli())
                 .addSubcommand(new SearchCommand(repository))
                 .addSubcommand(new AddCommand(repository))
-                .addSubcommand(new ListCommand(repository));
+                .addSubcommand(new ListCommand(repository))
+                .addSubcommand(new WatchCommand(wl));
         // TODO: добавить WatchCommand(watchList)
 
         cli.execute("watch", "SBER");

@@ -5,14 +5,20 @@ import java.util.HashSet;
 /// # [Object#equals(Object)], [Object#hashCode()] и как это связано с ключами в [java.util.Map]
 public class Section03_MapEqualsHashCode {
 
+    static class Foo {
+        static String x() {
+            return "abc";
+        }
+    }
+
     /// # Что такое `equals()`
     /// ![](./doc-files/s03_spirderman.png)
     static class EqualsSample {
 
         /// ## Что выведет `main()`?
         static void main() {
-            String a = new String("abc");
-            String b = new String("abc");
+            String a = "abc";
+            String b = "abc";
 
             System.out.println(a == b);
             System.out.println(a.equals(b));
@@ -22,6 +28,7 @@ public class Section03_MapEqualsHashCode {
         /// ## Является ли это корректной реализацией метода `equals`? Почему?
         @Override
         public boolean equals(Object o) {
+            if (this == o) return true;
             return false;
         }
 
@@ -55,13 +62,14 @@ public class Section03_MapEqualsHashCode {
     /// # Что такое `hashCode()`
     static class HashCodeSample {
         /// ## Что выведет `main()`?
-        static void main() {
+        static void main() throws InterruptedException {
             String a = new String("abc");
             String b = new String("abc");
 
             System.out.println(a.hashCode());
             System.out.println(b.hashCode());
 
+            Thread.sleep(1);
             Object c = new Object();
             System.out.println(c.hashCode());
             // TODO: почему?
