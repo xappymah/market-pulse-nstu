@@ -1,17 +1,17 @@
 package academy.backend.market_pulse.demo;
 
-import academy.backend.market_pulse.cli.AddCommand;
-import academy.backend.market_pulse.cli.ListCommand;
-import academy.backend.market_pulse.cli.MarketPulseCli;
-import academy.backend.market_pulse.cli.SearchCommand;
-import academy.backend.market_pulse.model.Bond;
-import academy.backend.market_pulse.model.Currency;
-import academy.backend.market_pulse.model.Etf;
-import academy.backend.market_pulse.model.Stock;
+import academy.backend.market_pulse.cli.*;
+import academy.backend.market_pulse.factory.InstrumentFactories;
+import academy.backend.market_pulse.model.*;
 import academy.backend.market_pulse.repository.InstrumentRepository;
+import academy.backend.market_pulse.service.FakeQuoteSource;
+import academy.backend.market_pulse.service.QuoteService;
+import academy.backend.market_pulse.service.QuoteSource;
+import academy.backend.market_pulse.service.WatchList;
 import picocli.CommandLine;
 
 import java.math.BigDecimal;
+import java.util.Map;
 import java.util.Scanner;
 
 /**
@@ -39,15 +39,32 @@ public class Main {
         InstrumentRepository repository = new InstrumentRepository();
         fillRepository(repository);
 
+        WatchList wl = new WatchList();
+        QuoteService qs = new QuoteService(new FakeQuoteSource(sampleQuotes()));
+
         CommandLine cli = new CommandLine(new MarketPulseCli())
                 .addSubcommand(new SearchCommand(repository))
                 .addSubcommand(new AddCommand(repository))
-                .addSubcommand(new ListCommand(repository));
+                .addSubcommand(new ListCommand(repository))
+                .addSubcommand(new WatchCommand(wl))
+                .addSubcommand(new QuoteCommand(qs))
+        ;
 
         Scanner sc = new Scanner(System.in);
         for (;;) {
             int exitCode = cli.execute(sc.nextLine().split(" "));
 //            System.exit(exitCode);
         }
+    }
+
+    private static Map<String, Quote> sampleQuotes() {
+        Instrument sber = InstrumentFactories.create("STOCK", "SBER", "Сбербанк", Currency.RUB);
+        Instrument gazp = InstrumentFactories.create("STOCK", "GAZP", "Газпром", Currency.RUB);
+        Instrument vtb = InstrumentFactories.create("STOCK", "VTB", "ВТБ", Currency.RUB);
+        return Map.of(
+                "SBER", new Quote(sber, new BigDecimal("250.00"), new BigDecimal("1.20")),
+                "GAZP", new Quote(gazp, new BigDecimal("120.50"), new BigDecimal("-0.80")),
+                "VTB", new Quote(vtb,   new BigDecimal("180.77"), new BigDecimal("2.01"))
+        );
     }
 }
