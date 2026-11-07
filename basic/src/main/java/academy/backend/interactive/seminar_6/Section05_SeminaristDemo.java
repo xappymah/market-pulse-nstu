@@ -1,7 +1,9 @@
 package academy.backend.interactive.seminar_6;
 
+import academy.backend.market_pulse.cli.CompareCommand;
 import academy.backend.market_pulse.cli.ListCommand;
 import academy.backend.market_pulse.cli.MarketPulseCli;
+import academy.backend.market_pulse.cli.StatsCommand;
 import academy.backend.market_pulse.factory.InstrumentFactories;
 import academy.backend.market_pulse.model.Currency;
 import academy.backend.market_pulse.model.Instrument;
@@ -34,11 +36,14 @@ public class Section05_SeminaristDemo {
             QuoteService quoteService = new QuoteService(quoteSource);
 
             CommandLine cli = new CommandLine(new MarketPulseCli())
-                    .addSubcommand(new ListCommand(repository));
+                    .addSubcommand(new ListCommand(repository))
+                    .addSubcommand(new StatsCommand(quoteService))
+                    .addSubcommand(new CompareCommand(quoteService));
             // TODO: добавить StatsCommand(quoteService)
             // TODO: добавить CompareCommand(quoteService)
 
             cli.execute("stats");
+            cli.execute("compare", "SBER", "APPL", "OFZ");
         }
 
         private static Map<String, Quote> sampleQuotes() {
