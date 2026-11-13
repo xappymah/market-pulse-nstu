@@ -2,11 +2,7 @@ package academy.backend.market_pulse.service;
 
 import academy.backend.market_pulse.model.Quote;
 
-import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Queue;
+import java.util.*;
 
 /**
  * Обработка пользовательских запросов котировок. Запросы копятся в очереди {@link Queue} и
@@ -40,5 +36,14 @@ public class QuoteService {
 
     public Optional<Quote> cached(String ticker) {
         return Optional.ofNullable(cache.get(ticker.toUpperCase()));
+    }
+
+    public List<Optional<Quote>> receiveAll() {
+        List<String> tickers = source.listTickers();
+        tickers.forEach(this::request);
+        processAll();
+        return tickers.stream()
+                .map(this::cached)
+                .toList();
     }
 }

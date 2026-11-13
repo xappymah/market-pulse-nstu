@@ -2,6 +2,7 @@ package academy.backend.market_pulse.service;
 
 import academy.backend.market_pulse.model.Quote;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -21,5 +22,9 @@ public class FakeQuoteSource implements QuoteSource {
         System.out.println("-- Запрошена котировка:" + ticker);
         return Optional.ofNullable(data.get(ticker.toUpperCase()));
     }
-}
 
+    @Override
+    public List<String> listTickers() {
+        return data.keySet().stream().toList();
+    }
+}
