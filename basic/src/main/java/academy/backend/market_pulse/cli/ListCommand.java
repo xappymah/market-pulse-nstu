@@ -3,11 +3,15 @@ package academy.backend.market_pulse.cli;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.Callable;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import academy.backend.market_pulse.converter.InstrumentFilterConverter;
 import academy.backend.market_pulse.filter.*;
 import academy.backend.market_pulse.model.Currency;
+import academy.backend.market_pulse.model.Instrument;
 import academy.backend.market_pulse.repository.InstrumentRepository;
+import academy.backend.market_pulse.utils.Indexer;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
@@ -82,18 +86,18 @@ public class ListCommand implements Callable<Integer> {
             var pair = getRule();
             var filter = InstrumentFilterConverter.convert(pair.getKey(), pair.getValue());
 
-            int ind = 1;
-            for (var instrument : repository) {
-                if (filter.matches(instrument)) {
-                    if (ind == 1) {
-                        System.out.println("Список отфильтрованных инструментов:");
-                    }
-                    System.out.println(ind + ". " + instrument.toString());
-                    ind += 1;
-                }
-            }
+            List<Instrument> filtered = StreamSupport.stream(repository.spliterator(), false)
+                    .filter(filter::matches)
+                    .toList();
 
-            if (ind == 1) {
+            if (!filtered.isEmpty()) {
+                System.out.println("Список отфильтрованных инструментов:");
+
+                Indexer<Instrument> indexer = new Indexer<>(1);
+                filtered.stream()
+                        .map(indexer::wrap)
+                        .forEach(w -> System.out.println(w.getIdx() + ". " + w.getObj()));
+            } else {
                 System.out.println("Инструменты по заданному фильтру отсутствуют!");
             }
 
