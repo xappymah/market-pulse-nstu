@@ -48,6 +48,9 @@ public class Main {
                 .addSubcommand(new ListCommand(repository))
                 .addSubcommand(new WatchCommand(wl))
                 .addSubcommand(new QuoteCommand(qs))
+                .addSubcommand(new StatsCommand(qs))
+                .addSubcommand(new CompareCommand(qs))
+                .addSubcommand(new MoversCommand(qs))
         ;
 
         Scanner sc = new Scanner(System.in);
