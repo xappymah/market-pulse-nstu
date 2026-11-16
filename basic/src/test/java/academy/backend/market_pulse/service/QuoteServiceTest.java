@@ -1,30 +1,76 @@
 package academy.backend.market_pulse.service;
 
-import org.junit.jupiter.api.Disabled;
+import academy.backend.market_pulse.model.Currency;
+import academy.backend.market_pulse.model.Etf;
+import academy.backend.market_pulse.model.Quote;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@Disabled("Пишем вживую на семинаре")
+import java.math.BigDecimal;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
 class QuoteServiceTest {
 
-    // Подключить MockitoExtension и замокать внешний QuoteSource через @Mock.
+    @Mock
+    private QuoteSource source;
+
+    private QuoteService service;
+    private Quote quote;
+
+    @BeforeEach
+    void setUp() {
+        service = new QuoteService(source);
+        quote = new Quote(new Etf("AAA", "Example", Currency.USD, "Index"),
+                new BigDecimal("10.00"), new BigDecimal("1.20"));
+    }
+
     @Test
     void repeatedRequestIsServedFromCache() {
-        // TODO: два запроса AAA перед processAll -> один source.fetch("AAA"), в кеше есть котировка.
-        // TODO: задать ответ через when(...).thenReturn(...), проверить через verify(..., times(1)).
+        when(source.fetch("AAA")).thenReturn(Optional.of(quote));
+
+        service.request("AAA");
+        service.request("AAA");
+        service.processAll();
+
+        assertThat(service.cached("AAA")).contains(quote);
+        verify(source, times(1)).fetch("AAA");
     }
 
     @Test
     void tickerIsNormalizedBeforeCallingSource() {
-        // TODO: запрос "aaa" приводит к source.fetch("AAA"), а cached("aaa") находит результат.
+        when(source.fetch("AAA")).thenReturn(Optional.of(quote));
+
+        service.request("aaa");
+        service.processAll();
+
+        assertThat(service.cached("aaa")).contains(quote);
+        verify(source).fetch("AAA");
     }
 
     @Test
     void unknownTickerIsNotCached() {
-        // TODO: Optional.empty() от источника -> cached("XXXX") пустой.
+        when(source.fetch("XXXX")).thenReturn(Optional.empty());
+
+        service.request("XXXX");
+        service.processAll();
+
+        assertThat(service.cached("XXXX")).isEmpty();
     }
 
     @Test
     void nothingIsRequestedUntilProcessAll() {
-        // TODO: request("AAA") без processAll не вызывает источник вообще.
+        service.request("AAA");
+
+        verifyNoInteractions(source);
     }
 }
