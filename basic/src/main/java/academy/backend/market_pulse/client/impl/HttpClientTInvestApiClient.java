@@ -1,8 +1,5 @@
 package academy.backend.market_pulse.client.impl;
 
-import academy.backend.interactive.seminar_7.Section06_HttpClients;
-import academy.backend.interactive.seminar_7.server.JsonDemoServer;
-import academy.backend.interactive.seminar_7.server.QuoteDemoServer;
 import academy.backend.market_pulse.client.TInvestApiClient;
 import academy.backend.market_pulse.config.TInvestApiProperties;
 import academy.backend.market_pulse.dto.InstrumentQuoteDto;
@@ -40,7 +37,7 @@ public class HttpClientTInvestApiClient implements TInvestApiClient {
     @Override
     public List<Quote> fetchQuotes() {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + QuoteDemoServer.INSTRUMENTS_PATH))
+                .uri(URI.create(baseUrl + "/v1/instruments"))
                 .timeout(requestTimeout)
                 .header("Accept", "application/json")
                 .GET()
