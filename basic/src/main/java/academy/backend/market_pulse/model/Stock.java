@@ -22,7 +22,7 @@ public class Stock extends Instrument {
 
     /**
      * Дивидендная доходность в процентах — единственный числовой атрибут акции на этом этапе
-     * проекта, используется в том числе как «аналог цены» в фильтрации ({@code PriceFilter}).
+     * проекта, используется в том числе как «аналог цены» в фильтрации ({@code InstrumentFilterConverter}).
      */
     public BigDecimal getDividendYield() {
         return dividendYield;
